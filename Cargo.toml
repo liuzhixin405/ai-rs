@@ -1,0 +1,25 @@
+[package]
+name = "ai-rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# 必须关掉默认特性：默认会启用 autotune（按实测耗时挑选计算核），在 cpu 上
+# 它会挑到算错结果的核。修改这里后请跑 `cargo tree -e features -i burn-cubecl` 确认没有
+# 重新启用，并跑 tests/backend.rs。
+burn = { version = "0.22", default-features = false, features = ["std", "wgpu", "autodiff", "optim", "fusion"] }
+serde_json = "1.0.157"
+
+[dev-dependencies]
+# CPU 后端只在测试里用，作为显卡结果的参照。
+burn = { version = "0.22", default-features = false, features = ["flex"] }
+
+# Windows 上 cubecl 的类型接口靠链接期登记。分成多个代码单元时，链接器会丢掉只含
+# 登记项的目标文件，运行时报 "to implement dyn MaybeVectorizedType"。
+[profile.dev]
+codegen-units = 1
+incremental = false
+
+[profile.release]
+codegen-units = 1
+

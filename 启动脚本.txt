@@ -1,0 +1,7 @@
+cargo run --release -- export        # 默认读 out/，写 out/model.gguf
+
+# 命令行续写（开头加生成的字符数不能超过 128，这里是 6 + 122）
+"D:/software/llama-b11060-bin-win-vulkan-x64/llama-completion.exe" -m out/model.gguf -p "ROMEO:" -n 122 --temp 0.8 -no-cnv
+
+# 或者起服务，向 /completion 接口发请求
+"D:/software/llama-b11060-bin-win-vulkan-x64/llama-server.exe" -m out/model.gguf --port 8199
