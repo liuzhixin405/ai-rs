@@ -55,7 +55,7 @@ pub fn generate(
 }
 
 /// 对打分做带温度的 softmax，再按概率抽一个编号。
-fn sample(logits: &[f32], temperature: f32, rng: &mut Rng) -> usize {
+pub(crate) fn sample(logits: &[f32], temperature: f32, rng: &mut Rng) -> usize {
     // 减去最大值不改变概率，但能避免指数运算溢出。
     let largest = logits.iter().copied().fold(f32::NEG_INFINITY, f32::max);
     let weights: Vec<f32> = logits

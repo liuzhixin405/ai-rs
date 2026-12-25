@@ -9,6 +9,8 @@ edition = "2024"
 # 重新启用，并跑 tests/backend.rs。
 burn = { version = "0.22", default-features = false, features = ["std", "wgpu", "autodiff", "optim", "fusion"] }
 serde_json = "1.0.157"
+# 分词器判断非 ASCII 字符的 Unicode 类别用。
+regex = "1"
 
 [dev-dependencies]
 # CPU 后端只在测试里用，作为显卡结果的参照。

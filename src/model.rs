@@ -9,6 +9,8 @@ use burn::nn::{
 };
 use burn::tensor::{Bool, Device, Int, Tensor};
 
+use crate::train::LanguageModel;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GptConfig {
     pub vocab_size: usize,
@@ -52,6 +54,17 @@ pub struct Gpt {
     pub(crate) blocks: Vec<Block>,
     pub(crate) final_norm: LayerNorm,
     pub(crate) head: Linear,
+}
+
+impl LanguageModel for Gpt {
+    fn block_size(&self) -> usize {
+        // 位置嵌入表的行数就是能看到的最大长度。
+        self.position_embedding.weight.dims()[0]
+    }
+
+    fn logits(&self, inputs: Tensor<2, Int>) -> Tensor<3> {
+        self.forward(inputs)
+    }
 }
 
 impl Gpt {

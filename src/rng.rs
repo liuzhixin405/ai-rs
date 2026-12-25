@@ -11,6 +11,11 @@ impl Rng {
         Rng { state: seed }
     }
 
+    /// 当前内部状态；`Rng::new(state)` 会从这里接着产生同样的序列。
+    pub fn state(&self) -> u64 {
+        self.state
+    }
+
     pub fn next_u64(&mut self) -> u64 {
         self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut mixed = self.state;

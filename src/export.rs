@@ -17,7 +17,7 @@ use crate::tokenizer::Tokenizer;
 /// 额外加在词表末尾的结束符。
 ///
 /// llama.cpp 一定要有结束符，不指定时会拿某个普通字符顶替，生成到它就停了。
-const END_OF_TEXT: &str = "<|endoftext|>";
+pub(crate) const END_OF_TEXT: &str = "<|endoftext|>";
 /// 结束符的输出偏置：足够小，让它永远不会被采样到。
 const NEVER_SAMPLED_BIAS: f32 = -1.0e9;
 
@@ -174,13 +174,19 @@ fn push_block(tensors: &mut Vec<gguf::Tensor>, prefix: &str, block: &Block, widt
 }
 
 fn push_linear(tensors: &mut Vec<gguf::Tensor>, name: &str, linear: &Linear) {
+    push_weight(tensors, name, linear);
+    let outputs = linear.weight.dims()[1];
+    tensors.push(tensor(&format!("{name}.bias"), &[outputs], bias(linear)));
+}
+
+/// 写出线性层的权重矩阵 `{name}.weight`。
+pub(crate) fn push_weight(tensors: &mut Vec<gguf::Tensor>, name: &str, linear: &Linear) {
     let [inputs, outputs] = linear.weight.dims();
     tensors.push(tensor(
         &format!("{name}.weight"),
         &[inputs, outputs],
         transposed_weight(linear),
     ));
-    tensors.push(tensor(&format!("{name}.bias"), &[outputs], bias(linear)));
 }
 
 fn push_norm(tensors: &mut Vec<gguf::Tensor>, name: &str, norm: &LayerNorm) {
@@ -191,7 +197,7 @@ fn push_norm(tensors: &mut Vec<gguf::Tensor>, name: &str, norm: &LayerNorm) {
     tensors.push(tensor(&format!("{name}.bias"), &[width], shift));
 }
 
-fn tensor(name: &str, dimensions: &[usize], values: Vec<f32>) -> gguf::Tensor {
+pub(crate) fn tensor(name: &str, dimensions: &[usize], values: Vec<f32>) -> gguf::Tensor {
     gguf::Tensor {
         name: name.to_string(),
         dimensions: dimensions.to_vec(),
@@ -209,7 +215,7 @@ fn bias(linear: &Linear) -> Vec<f32> {
     values(linear.bias.as_ref().expect("本项目的线性层都带偏置"))
 }
 
-fn values<const D: usize>(parameter: &Param<Tensor<D>>) -> Vec<f32> {
+pub(crate) fn values<const D: usize>(parameter: &Param<Tensor<D>>) -> Vec<f32> {
     tensor_values(parameter.val())
 }
 

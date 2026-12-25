@@ -76,6 +76,7 @@ fn ac4_overfit() {
         warmup_steps: 10,
         log_every: 50,
         seed: 1,
+        ..TrainConfig::default()
     };
 
     let outcome = train(&model_config, &config, &dataset, &default_device()).unwrap();

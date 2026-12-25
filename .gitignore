@@ -1,3 +1,6 @@
 /target
 /data
 /out
+/out-code
+/tools/SyntaxCheck/bin
+/tools/SyntaxCheck/obj

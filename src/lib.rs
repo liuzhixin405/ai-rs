@@ -1,12 +1,22 @@
 //! 字符级小型 GPT：分词、取批、模型、训练、生成和权重读写。
 
+pub mod baseline;
+pub mod bpe;
 pub mod checkpoint;
+pub mod code_checkpoint;
+pub mod code_export;
+pub mod code_model;
+pub mod completion;
+pub mod corpus;
 pub mod data;
 pub mod error;
 pub mod export;
 pub mod generate;
 pub mod gguf;
+pub mod method_eval;
 pub mod model;
+mod optimizer;
+mod resume;
 pub mod rng;
 pub mod tokenizer;
 pub mod train;

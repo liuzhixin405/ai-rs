@@ -15,6 +15,8 @@ pub enum Error {
     TextTooShort { length: usize, needed: usize },
     /// 训练参数不合法。
     InvalidConfig(&'static str),
+    /// 梯度里出现了 NaN 或无穷大，继续更新会毁掉模型。
+    NonFiniteGradient { step: usize },
     /// 读写某个文件失败。
     File { path: PathBuf, reason: String },
 }
@@ -49,6 +51,10 @@ impl fmt::Display for Error {
             Error::InvalidConfig(reason) => {
                 write!(formatter, "训练参数不合法：{reason}")
             }
+            Error::NonFiniteGradient { step } => write!(
+                formatter,
+                "第 {step} 步的梯度不是有限数，训练已停止（检查学习率，并跑显卡对比测试）"
+            ),
             Error::File { path, reason } => {
                 write!(formatter, "文件 {} 出错：{reason}", path.display())
             }
